@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {EsusuTypes} from "../libraries/EsusuTypes.sol";
 
 interface IEsusuHub {
-    // ───────────── Events ─────────────
+    
     event PoolCreated(
         uint256 indexed poolId,
         address indexed creator,
@@ -15,8 +15,24 @@ interface IEsusuHub {
     );
     event MemberJoined(uint256 indexed poolId, address indexed member, uint16 memberCount);
     event PoolStarted(uint256 indexed poolId, uint40 startTime);
+    event Contributed(uint256 indexed poolId, uint16 indexed cycle, address indexed member, uint256 amount);
+    event CycleSettled(
+        uint256 indexed poolId,
+        uint16 indexed cycle,
+        address indexed recipient,
+        uint256 pot,
+        uint256 yieldEarned
+    );
 
-    // ───────────── Errors ─────────────
+    error NotMember();
+    error AlreadyContributed();
+    error CycleNotEnded();
+    error CycleNotFunded();
+
+    function contribute(uint256 poolId) external;
+    function settleCycle(uint256 poolId) external;
+    function hasContributed(uint256 poolId, address account) external view returns (bool);
+    function poolBalance(uint256 poolId) external view returns (uint256);
     error InvalidToken();
     error InvalidContribution();
     error InvalidCycleDuration();
@@ -26,14 +42,12 @@ interface IEsusuHub {
     error PoolNotActive();
     error AlreadyMember();
 
-    // ───────────── Actions ─────────────
     function createPool(address token, uint96 contribution, uint32 cycleDuration, uint16 maxMembers)
         external
         returns (uint256 poolId);
 
     function joinPool(uint256 poolId) external;
 
-    // ───────────── Views ─────────────
     function getPool(uint256 poolId) external view returns (EsusuTypes.Pool memory);
     function getMembers(uint256 poolId) external view returns (address[] memory);
     function isMember(uint256 poolId, address account) external view returns (bool);

@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {EsusuHub} from "../../src/EsusuHub.sol";
 import {IEsusuHub} from "../../src/interfaces/IEsusuHub.sol";
 import {EsusuTypes} from "../../src/libraries/EsusuTypes.sol";
+import {MockAavePool} from "../mocks/MockAavePool.sol";
 
 contract EsusuHubTest is Test {
     EsusuHub hub;
@@ -18,7 +19,7 @@ contract EsusuHubTest is Test {
     uint32 constant CYCLE = 7 days;
 
     function setUp() public {
-        hub = new EsusuHub();
+        hub = new EsusuHub(address(new MockAavePool()));
     }
 
     function _create(address who, uint16 max) internal returns (uint256) {
