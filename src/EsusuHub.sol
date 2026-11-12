@@ -20,7 +20,7 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
 
     IYieldRouter public immutable yieldRouter;
 
-    uint256 public poolCount;
+    uint256 public override poolCount;
 
     mapping(uint256 poolId => EsusuTypes.Pool) private _pools;
     mapping(uint256 poolId => address[]) private _members; // index = payout order
@@ -142,6 +142,15 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
     /// @notice Live value of the pool's funds in Aave (contributions + yield so far).
     function poolBalance(uint256 poolId) external view poolExists(poolId) returns (uint256) {
         return yieldRouter.balanceOf(poolId, _pools[poolId].token);
+    }
+
+    /// @notice True when a pool is ready to pay out. Chainlink Automation polls this.
+    function canSettle(uint256 poolId) external view returns (bool) {
+        if (poolId == 0 || poolId > poolCount) return false;
+        EsusuTypes.Pool storage p = _pools[poolId];
+        return p.status == EsusuTypes.Status.Active
+            && block.timestamp >= _cycleEnd(p)
+            && _paidCount[poolId] == p.memberCount;
     }
 
     function currentRecipient(uint256 poolId) external view poolExists(poolId) returns (address) {

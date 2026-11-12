@@ -54,4 +54,7 @@ interface IEsusuHub {
     function currentRecipient(uint256 poolId) external view returns (address);
     function cycleEndTime(uint256 poolId) external view returns (uint256);
     function potSize(uint256 poolId) external view returns (uint256);
+        // ───────────── Phase 3 ─────────────
+    function poolCount() external view returns (uint256);
+    function canSettle(uint256 poolId) external view returns (bool);
 }
