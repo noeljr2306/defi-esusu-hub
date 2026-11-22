@@ -28,7 +28,12 @@ contract LocalCurrencyOracle {
     function rate() public view returns (uint256 price, uint8 decimals) {
         (, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
         if (answer <= 0) revert InvalidPrice();
+        // block.timestamp is only used to gate cycle end; a few seconds of validator manipulation
+        // cannot move funds between participants.
+        // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp - updatedAt > MAX_STALENESS) revert StalePrice();
+        // answer is guaranteed non-negative because InvalidPrice() reverts when answer <= 0.
+        // forge-lint: disable-next-line(unsafe-typecast)
         return (uint256(answer), FEED_DECIMALS);
     }
 

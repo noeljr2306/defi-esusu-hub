@@ -1,0 +1,19 @@
+{
+  "name": "aa-demo",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "permissionless": "^0.5.2",
+    "viem": "^2.58.4"
+  }
+}

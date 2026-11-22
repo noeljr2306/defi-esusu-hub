@@ -7,7 +7,7 @@ script = "script"
 
 # Compiler
 solc_version = "0.8.24"
-evm_version = "cancun"
+evm_version = "paris"
 optimizer = true
 optimizer_runs = 200
 bytecode_hash = "none"

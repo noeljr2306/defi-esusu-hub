@@ -100,6 +100,9 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
     function settleCycle(uint256 poolId) external nonReentrant poolExists(poolId) {
         EsusuTypes.Pool storage p = _pools[poolId];
         if (p.status != EsusuTypes.Status.Active) revert PoolNotActive();
+        // block.timestamp is only used to gate cycle end; a few seconds of validator manipulation
+        // cannot move funds between participants.
+        // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp < _cycleEnd(p)) revert CycleNotEnded();
         if (_paidCount[poolId] != p.memberCount) revert CycleNotFunded();
 
@@ -149,6 +152,9 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
         if (poolId == 0 || poolId > poolCount) return false;
         EsusuTypes.Pool storage p = _pools[poolId];
         return p.status == EsusuTypes.Status.Active
+        // block.timestamp is only used to gate cycle end; a few seconds of validator manipulation
+        // cannot move funds between participants.
+        // forge-lint: disable-next-line(block-timestamp)
             && block.timestamp >= _cycleEnd(p)
             && _paidCount[poolId] == p.memberCount;
     }
