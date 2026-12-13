@@ -8,6 +8,8 @@ interface IYieldRouter {
     error ZeroAddress();
 
     function deposit(uint256 poolId, address token, uint256 amount) external;
-    function withdrawAll(uint256 poolId, address token, address to) external returns (uint256 amountOut);
+    function withdrawAll(uint256 poolId, address token, address to)
+        external
+        returns (uint256 amountOut);
     function balanceOf(uint256 poolId, address token) external view returns (uint256);
 }

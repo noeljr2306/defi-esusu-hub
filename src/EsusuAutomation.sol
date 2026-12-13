@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {AutomationCompatibleInterface} from
-    "@chainlink/contracts/src/v0.8/automation/interfaces/AutomationCompatibleInterface.sol";
+import {
+    AutomationCompatibleInterface
+} from "@chainlink/contracts/src/v0.8/automation/interfaces/AutomationCompatibleInterface.sol";
 import {IEsusuHub} from "./interfaces/IEsusuHub.sol";
 
 /// @title EsusuAutomation
@@ -11,7 +12,7 @@ contract EsusuAutomation is AutomationCompatibleInterface {
     IEsusuHub public immutable HUB;
 
     uint256 public constant SCAN_LIMIT = 100; // pools inspected per check
-    uint256 public constant MAX_BATCH = 10;   // pools settled per upkeep
+    uint256 public constant MAX_BATCH = 10; // pools settled per upkeep
 
     event CycleAutoSettled(uint256 indexed poolId);
     event SettleFailed(uint256 indexed poolId);

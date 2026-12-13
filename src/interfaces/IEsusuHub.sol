@@ -15,7 +15,9 @@ interface IEsusuHub {
     );
     event MemberJoined(uint256 indexed poolId, address indexed member, uint16 memberCount);
     event PoolStarted(uint256 indexed poolId, uint40 startTime);
-    event Contributed(uint256 indexed poolId, uint16 indexed cycle, address indexed member, uint256 amount);
+    event Contributed(
+        uint256 indexed poolId, uint16 indexed cycle, address indexed member, uint256 amount
+    );
     event CycleSettled(
         uint256 indexed poolId,
         uint16 indexed cycle,
@@ -54,7 +56,7 @@ interface IEsusuHub {
     function currentRecipient(uint256 poolId) external view returns (address);
     function cycleEndTime(uint256 poolId) external view returns (uint256);
     function potSize(uint256 poolId) external view returns (uint256);
-        // ───────────── Phase 3 ─────────────
+    // ───────────── Phase 3 ─────────────
     function poolCount() external view returns (uint256);
     function canSettle(uint256 poolId) external view returns (bool);
 }

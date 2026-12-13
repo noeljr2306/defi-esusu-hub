@@ -126,11 +126,21 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
 
     // ───────────── Views ─────────────
 
-    function getPool(uint256 poolId) external view poolExists(poolId) returns (EsusuTypes.Pool memory) {
+    function getPool(uint256 poolId)
+        external
+        view
+        poolExists(poolId)
+        returns (EsusuTypes.Pool memory)
+    {
         return _pools[poolId];
     }
 
-    function getMembers(uint256 poolId) external view poolExists(poolId) returns (address[] memory) {
+    function getMembers(uint256 poolId)
+        external
+        view
+        poolExists(poolId)
+        returns (address[] memory)
+    {
         return _members[poolId];
     }
 
@@ -138,7 +148,12 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
         return _isMember[poolId][account];
     }
 
-    function hasContributed(uint256 poolId, address account) external view poolExists(poolId) returns (bool) {
+    function hasContributed(uint256 poolId, address account)
+        external
+        view
+        poolExists(poolId)
+        returns (bool)
+    {
         return _hasPaid[poolId][_pools[poolId].currentCycle][account];
     }
 
@@ -152,11 +167,10 @@ contract EsusuHub is IEsusuHub, ReentrancyGuard {
         if (poolId == 0 || poolId > poolCount) return false;
         EsusuTypes.Pool storage p = _pools[poolId];
         return p.status == EsusuTypes.Status.Active
-        // block.timestamp is only used to gate cycle end; a few seconds of validator manipulation
-        // cannot move funds between participants.
-        // forge-lint: disable-next-line(block-timestamp)
-            && block.timestamp >= _cycleEnd(p)
-            && _paidCount[poolId] == p.memberCount;
+            // block.timestamp is only used to gate cycle end; a few seconds of validator manipulation
+            // cannot move funds between participants.
+            // forge-lint: disable-next-line(block-timestamp)
+            && block.timestamp >= _cycleEnd(p) && _paidCount[poolId] == p.memberCount;
     }
 
     function currentRecipient(uint256 poolId) external view poolExists(poolId) returns (address) {
