@@ -41,7 +41,7 @@ User ─ MetaMask / demo wallet ─► Smart account (ERC-4337)
 
 ## Tests
 
-`forge test` runs [N] unit and fuzz tests covering circle lifecycle, yield accounting, oracle checks, automation batching, and smart-account compatibility.
+`forge test` runs 32 unit and fuzz tests covering circle lifecycle, yield accounting, oracle checks, automation batching, and smart-account compatibility.
 
 ## Run it
 
