@@ -37,7 +37,8 @@ contract EsusuSmartAccountTest is Test {
     /// @dev One "tap": exact-amount approval and contribution in a single atomic batch.
     function _approveAndContribute(MockSmartAccount acct, uint256 id) internal {
         MockSmartAccount.Call[] memory calls = new MockSmartAccount.Call[](2);
-        calls[0] = MockSmartAccount.Call(address(usdc), abi.encodeCall(usdc.approve, (address(hub), C)));
+        calls[0] =
+            MockSmartAccount.Call(address(usdc), abi.encodeCall(usdc.approve, (address(hub), C)));
         calls[1] = MockSmartAccount.Call(address(hub), abi.encodeCall(hub.contribute, (id)));
         acct.executeBatch(calls);
     }
