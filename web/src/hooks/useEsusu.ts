@@ -21,9 +21,24 @@ export type Circle = {
 
 async function loadCircle(id: bigint, me: Address): Promise<Circle> {
   const [pool, isMember, potNow] = await Promise.all([
-    publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "getPool", args: [id] }),
-    publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "isMember", args: [id, me] }),
-    publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "poolBalance", args: [id] }),
+    publicClient.readContract({
+      address: HUB,
+      abi: hubAbi,
+      functionName: "getPool",
+      args: [id],
+    }),
+    publicClient.readContract({
+      address: HUB,
+      abi: hubAbi,
+      functionName: "isMember",
+      args: [id, me],
+    }),
+    publicClient.readContract({
+      address: HUB,
+      abi: hubAbi,
+      functionName: "poolBalance",
+      args: [id],
+    }),
   ]);
 
   let recipient: Address | undefined;
@@ -31,9 +46,24 @@ async function loadCircle(id: bigint, me: Address): Promise<Circle> {
   let hasPaid = false;
   if (pool.status === 1) {
     const [r, e, h] = await Promise.all([
-      publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "currentRecipient", args: [id] }),
-      publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "cycleEndTime", args: [id] }),
-      publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "hasContributed", args: [id, me] }),
+      publicClient.readContract({
+        address: HUB,
+        abi: hubAbi,
+        functionName: "currentRecipient",
+        args: [id],
+      }),
+      publicClient.readContract({
+        address: HUB,
+        abi: hubAbi,
+        functionName: "cycleEndTime",
+        args: [id],
+      }),
+      publicClient.readContract({
+        address: HUB,
+        abi: hubAbi,
+        functionName: "hasContributed",
+        args: [id, me],
+      }),
     ]);
     recipient = r;
     endsAt = Number(e);
@@ -59,7 +89,10 @@ async function loadCircle(id: bigint, me: Address): Promise<Circle> {
 function friendly(e: unknown) {
   console.error(e); // technical details stay in the console, not in front of users
   const msg = e instanceof Error ? e.message : "";
-  if (/exceeds balance|insufficient/i.test(msg)) return "Your balance is too low. Add money and try again.";
+  if (/already pending|rejected|denied/i.test(msg))
+    return "Open MetaMask and approve the connection, then reload.";
+  if (/exceeds balance|insufficient/i.test(msg))
+    return "Your balance is too low. Add money and try again.";
   return "That didn't go through. Please try again in a moment.";
 }
 
@@ -78,21 +111,35 @@ export function useEsusu() {
     setAddress(me);
 
     const [bal, count] = await Promise.all([
-      publicClient.readContract({ address: USDC, abi: erc20Abi, functionName: "balanceOf", args: [me] }),
-      publicClient.readContract({ address: HUB, abi: hubAbi, functionName: "poolCount" }),
+      publicClient.readContract({
+        address: USDC,
+        abi: erc20Abi,
+        functionName: "balanceOf",
+        args: [me],
+      }),
+      publicClient.readContract({
+        address: HUB,
+        abi: hubAbi,
+        functionName: "poolCount",
+      }),
     ]);
     setBalance(bal);
 
     const total = Number(count);
     const first = Math.max(1, total - 11); // show the 12 newest circles
-    const ids = Array.from({ length: total - first + 1 }, (_, i) => BigInt(first + i));
+    const ids = Array.from({ length: total - first + 1 }, (_, i) =>
+      BigInt(first + i),
+    );
     const list = await Promise.all(ids.map((id) => loadCircle(id, me)));
     setCircles(list.reverse());
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    refresh().catch((e) => setError(friendly(e)));
+    refresh().catch((e) => {
+      setError(friendly(e));
+      setLoading(false);
+    });
     fetch("/api/rate")
       .then((r) => r.json())
       .then((d) => d.ngnPerUsd && setRate(d.ngnPerUsd))
@@ -121,14 +168,35 @@ export function useEsusu() {
 
   const join = (id: number) =>
     run("Joining circle…", [
-      { to: HUB, data: encodeFunctionData({ abi: hubAbi, functionName: "joinPool", args: [BigInt(id)] }) },
+      {
+        to: HUB,
+        data: encodeFunctionData({
+          abi: hubAbi,
+          functionName: "joinPool",
+          args: [BigInt(id)],
+        }),
+      },
     ]);
 
   // One tap: exact-amount approval + payment in a single batch.
   const pay = (c: Circle) =>
     run("Sending your payment…", [
-      { to: USDC, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [HUB, c.contribution] }) },
-      { to: HUB, data: encodeFunctionData({ abi: hubAbi, functionName: "contribute", args: [BigInt(c.id)] }) },
+      {
+        to: USDC,
+        data: encodeFunctionData({
+          abi: erc20Abi,
+          functionName: "approve",
+          args: [HUB, c.contribution],
+        }),
+      },
+      {
+        to: HUB,
+        data: encodeFunctionData({
+          abi: hubAbi,
+          functionName: "contribute",
+          args: [BigInt(c.id)],
+        }),
+      },
     ]);
 
   const create = (amountUsd: string, everySeconds: number, members: number) =>
@@ -142,6 +210,30 @@ export function useEsusu() {
         }),
       },
     ]);
+  const getTestMoney = () =>
+    address &&
+    run("Adding test money…", [
+      {
+        to: USDC,
+        data: encodeFunctionData({
+          abi: erc20Abi,
+          functionName: "mint",
+          args: [address, 100_000_000n],
+        }),
+      },
+    ]);
 
-  return { address, balance, circles, ngnPerUsd, loading, busy, error, join, pay, create };
+  return {
+    address,
+    balance,
+    circles,
+    ngnPerUsd,
+    loading,
+    busy,
+    error,
+    join,
+    pay,
+    create,
+    getTestMoney,
+  };
 }

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { chooseSigner, signerType } from "@/lib/clients";
 import CreateCircle from "@/components/CreateCircle";
 import PoolCard from "@/components/PoolCard";
 import { useEsusu } from "@/hooks/useEsusu";
@@ -17,9 +18,12 @@ export default function Home() {
     join,
     pay,
     create,
+    getTestMoney,
   } = useEsusu();
   const [showAdd, setShowAdd] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [signer, setSigner] = useState<"demo" | "metamask">("demo");
+  useEffect(() => setSigner(signerType()), []);
 
   const mine = (a?: string) =>
     !!a && !!address && a.toLowerCase() === address.toLowerCase();
@@ -44,6 +48,22 @@ export default function Home() {
           <span className="brutal-sm -rotate-2 bg-clay px-3 py-1 text-xs font-bold uppercase text-white">
             Test network
           </span>
+          <div className="flex gap-2">
+            <button
+              onClick={() => chooseSigner("metamask")}
+              className="brutal-sm press bg-gold px-3 py-1 text-xs font-bold uppercase"
+            >
+              {signer === "metamask" ? "MetaMask ✓" : "Sign in with MetaMask"}
+            </button>
+            {signer === "metamask" && (
+              <button
+                onClick={() => chooseSigner("demo")}
+                className="brutal-sm press bg-white px-3 py-1 text-xs font-bold uppercase"
+              >
+                Demo wallet
+              </button>
+            )}
+          </div>
         </header>
 
         {busy && (
@@ -72,6 +92,13 @@ export default function Home() {
               className="brutal-sm press bg-gold px-5 py-2 font-bold uppercase text-ink"
             >
               Add money
+            </button>
+            <button
+              onClick={() => getTestMoney()}
+              disabled={!!busy}
+              className="brutal-sm press bg-white px-5 py-2 font-bold uppercase text-ink"
+            >
+              Get $100 test money
             </button>
             <div className="brutal-sm -rotate-1 bg-paper px-3 py-2 text-sm font-bold text-ink">
               {nextPayout && nextPayout.endsAt ? (
@@ -112,7 +139,11 @@ export default function Home() {
         <section className="mt-10">
           <h2 className="mb-4 font-display text-3xl uppercase">Circles</h2>
           {loading ? (
-            <p className="font-bold">Loading…</p>
+            <p className="font-bold">
+              {signer === "metamask"
+                ? "Loading… if MetaMask is waiting, open it and approve the request."
+                : "Loading…"}
+            </p>
           ) : circles.length === 0 ? (
             <p className="font-bold">
               No circles yet. Start the first one above.

@@ -14,7 +14,7 @@ contract AaveForkTest is Test {
 
     function test_Fork_RecipientEarnsRealAaveYield() public {
         string memory rpc = vm.envOr("MAINNET_RPC_URL", string(""));
-        if (bytes(rpc).length == 0) return;
+        if (bytes(rpc).length == 0) vm.skip(true);
         vm.createSelectFork(rpc);
 
         EsusuHub hub = new EsusuHub(AAVE_POOL);
