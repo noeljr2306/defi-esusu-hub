@@ -136,6 +136,7 @@ export function useEsusu() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data load; state is set after awaits
     refresh().catch((e) => {
       setError(friendly(e));
       setLoading(false);

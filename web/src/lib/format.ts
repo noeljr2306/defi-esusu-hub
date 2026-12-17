@@ -1,40 +1,32 @@
-export function usd(amount: bigint) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(amount) / 1e6);
-}
+const toNumber = (units: bigint) => Number(units) / 1e6; // USDC has 6 decimals
 
-export function ngn(amount: bigint, ngnPerUsd: number) {
-  const usdValue = Number(amount) / 1e6;
-  const ngnValue = usdValue * ngnPerUsd;
-  return new Intl.NumberFormat("en-NG", {
+export const usd = (units: bigint) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    toNumber(units),
+  );
+
+export const ngn = (units: bigint, ngnPerUsd: number) =>
+  new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-    minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(ngnValue);
-}
+  }).format(toNumber(units) * ngnPerUsd);
 
-export function formatDate(ts: number) {
-  return new Date(ts * 1000).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
+export const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+export const formatDate = (unixSeconds: number) =>
+  new Date(unixSeconds * 1000).toLocaleString("en-NG", {
+    dateStyle: "medium",
+    timeStyle: "short",
   });
-}
 
 export function cycleLabel(seconds: number) {
-  const days = seconds / 86400;
-  if (days >= 28) {
-    const months = Math.round(days / 30);
-    return `every ${months} month${months > 1 ? "s" : ""}`;
+  if (seconds < 86400) {
+    const h = Math.round(seconds / 3600);
+    return h === 1 ? "hour (demo)" : `${h} hours`;
   }
-  if (days >= 7) {
-    const weeks = Math.round(days / 7);
-    return `every ${weeks} week${weeks > 1 ? "s" : ""}`;
-  }
-  return `every ${Math.round(days)} day${Math.round(days) > 1 ? "s" : ""}`;
+  const d = Math.round(seconds / 86400);
+  if (d === 7) return "week";
+  if (d === 30) return "month";
+  return d === 1 ? "day" : `${d} days`;
 }

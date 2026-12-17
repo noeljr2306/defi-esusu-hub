@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { chooseSigner, signerType } from "@/lib/clients";
 import CreateCircle from "@/components/CreateCircle";
 import PoolCard from "@/components/PoolCard";
@@ -22,8 +22,7 @@ export default function Home() {
   } = useEsusu();
   const [showAdd, setShowAdd] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [signer, setSigner] = useState<"demo" | "metamask">("demo");
-  useEffect(() => setSigner(signerType()), []);
+  const signer = useSyncExternalStore(() => () => {}, signerType, () => "demo" as const);
 
   const mine = (a?: string) =>
     !!a && !!address && a.toLowerCase() === address.toLowerCase();
